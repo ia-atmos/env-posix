@@ -15,6 +15,9 @@ Each decision is the author's, recorded with his words.
   (`fd`, `step`, `finalize`). A client that needs no events imports
   `posix.atm` alone, with no `--env`.
   The author: "sim, posix.atm + env.atm com sub-tabelas por área".
+- **#2 Order (2026-12-14).** The `fs` functions come first (asked the
+  scope of the first version, `serial` + `fs` + `clock`, the author:
+  "1o os de fs"). The rest of the scope is not decided.
 
 ## Open questions
 
