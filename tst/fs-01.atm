@@ -1,0 +1,31 @@
+;; posix.fs: mkdir, dir, exists
+import os, io
+val posix = import "../posix.atm"
+val D = "../build/tmp/fs-01"            ;; tst/run.sh empties build/tmp
+
+print(posix.fs.exists(D))                   ;; false
+print(posix.fs.mkdir(D))                    ;; true
+print(posix.fs.exists(D))                   ;; true
+print(posix.fs.mkdir(D))                    ;; nil, msg, EEXIST
+print(posix.fs.mkdir(D ++ "/x/y"))          ;; nil, msg, ENOENT
+print(#posix.fs.dir(D))                     ;; 0
+
+print(posix.fs.mkdir(D ++ "/b"))
+print(posix.fs.mkdir(D ++ "/a", 448))       ;; 0700
+print(posix.fs.mkdir(D ++ "/ttyUSB1"))
+print(posix.fs.mkdir(D ++ "/ttyUSB0"))
+do {
+    pin f = io.open(D ++ "/c.txt", "w")
+    io.write(f, "x")
+}
+print(posix.fs.dir(D))                      ;; sorted, no "." and ".."
+print(posix.fs.exists(D ++ "/c.txt"))       ;; true
+print(posix.fs.exists(D ++ "/d.txt"))       ;; false
+print(posix.fs.dir(D ++ "/none"))           ;; nil, msg, ENOENT
+print(posix.fs.dir(D ++ "/c.txt"))          ;; nil, msg, ENOTDIR
+
+val ok, msg, name = posix.fs.mkdir(D)
+print(ok, name)
+print(catch true { posix.fs.mkdir(10) })    ;; an error of the program
+print(catch true { posix.fs.dir(nil) })
+print(catch true { posix.fs.exists([]) })

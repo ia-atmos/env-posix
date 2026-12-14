@@ -42,4 +42,8 @@ Each decision is the author's, recorded with his words.
 
 ## Pending
 
-- Implement `posix.fs` (#3, #4): `posix.atm`, `tst/`, `doc/api.md`.
+- `posix.fs` (#3, #4) is implemented: `posix.atm`, `tst/fs-01`,
+  `doc/api.md`. No `env.atm` yet: it comes with the serial line, the
+  first area with a driver (`fd`, `step`).
+- The message of an invalid path is the one of `$x:text`
+  (`invalid text : expected bytes : got nil`), not one of its own.

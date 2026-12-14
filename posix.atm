@@ -1,0 +1,173 @@
+;; A POSIX binding for Atmos, as a module:
+;;
+;;      val posix = import "<this directory>/posix.atm"
+;;
+;; The value of the module is the table at the end of this file, with one
+;; table per area (`posix.fs`). The functions here need no environment.
+;;
+;; Errors are by return, as `io.open` and `os.remove`: a function that
+;; fails evaluates to `nil, msg, name`, where `name` is that of the errno
+;; (`"EEXIST"`, `"ENOENT"`). An invalid argument is an error of the program.
+
+```:prelude.c
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <dirent.h>
+#include <unistd.h>
+#include <sys/stat.h>
+
+///////////////////////////////////////////////////////////////////////////////
+// ERRORS
+///////////////////////////////////////////////////////////////////////////////
+
+// The name of an errno, as in <errno.h>, or "E?" for one not listed.
+static const char* posix_ename (int e) {
+    switch (e) {
+        case EACCES:       return "EACCES";
+        case EAGAIN:       return "EAGAIN";
+        case EBADF:        return "EBADF";
+        case EBUSY:        return "EBUSY";
+        case EEXIST:       return "EEXIST";
+        case EFAULT:       return "EFAULT";
+        case EFBIG:        return "EFBIG";
+        case EINTR:        return "EINTR";
+        case EINVAL:       return "EINVAL";
+        case EIO:          return "EIO";
+        case EISDIR:       return "EISDIR";
+        case ELOOP:        return "ELOOP";
+        case EMFILE:       return "EMFILE";
+        case EMLINK:       return "EMLINK";
+        case ENAMETOOLONG: return "ENAMETOOLONG";
+        case ENFILE:       return "ENFILE";
+        case ENODEV:       return "ENODEV";
+        case ENOENT:       return "ENOENT";
+        case ENOMEM:       return "ENOMEM";
+        case ENOSPC:       return "ENOSPC";
+        case ENOTDIR:      return "ENOTDIR";
+        case ENOTEMPTY:    return "ENOTEMPTY";
+        case ENOTTY:       return "ENOTTY";
+        case ENXIO:        return "ENXIO";
+        case EPERM:        return "EPERM";
+        case EPIPE:        return "EPIPE";
+        case EROFS:        return "EROFS";
+        case ETIMEDOUT:    return "ETIMEDOUT";
+        case EXDEV:        return "EXDEV";
+        default:           return "E?";
+    }
+}
+
+// The message of an error on a path: "<path> : <strerror>", as `os.remove`.
+static AVal posix_emsg (const char* path, int e) {
+    char msg[512];
+    snprintf(msg, sizeof(msg), "%s : %s", path, strerror(e));
+    return a_bytesz(msg);
+}
+
+///////////////////////////////////////////////////////////////////////////////
+// FS
+///////////////////////////////////////////////////////////////////////////////
+
+static int posix_fs_cmp (const void* a, const void* b) {
+    return strcmp(*(char* const*)a, *(char* const*)b);
+}
+
+// The names in a directory, with no "." and "..", sorted by their bytes,
+// as a vector. On failure, gives nil and sets `*err` to the errno.
+static AVal posix_fs_dir (const char* path, int* err) {
+    *err = 0;
+    DIR* d = opendir(path);
+    if (d == NULL) {
+        *err = errno;
+        return a_nil();
+    }
+    char** names = NULL;
+    size_t n = 0, cap = 0;
+    for (;;) {
+        errno = 0;
+        struct dirent* e = readdir(d);
+        if (e == NULL) {
+            *err = errno;
+            break;
+        }
+        if (strcmp(e->d_name, ".") == 0 || strcmp(e->d_name, "..") == 0) {
+            continue;
+        }
+        if (n == cap) {
+            size_t c = (cap == 0) ? 16 : cap * 2;
+            char** p = realloc(names, c * sizeof(char*));
+            if (p == NULL) {
+                *err = ENOMEM;
+                break;
+            }
+            names = p;
+            cap = c;
+        }
+        names[n] = strdup(e->d_name);
+        if (names[n] == NULL) {
+            *err = ENOMEM;
+            break;
+        }
+        n++;
+    }
+    closedir(d);
+    AVal t = a_nil();
+    if (*err == 0) {
+        if (n > 0) {
+            qsort(names, n, sizeof(char*), posix_fs_cmp);
+        }
+        t = a_tab();
+        for (size_t i=0; i<n; i++) {
+            AVal s = a_bytesz(names[i]);
+            a_setindex(t, a_int((AInt)i), s);
+            a_dec(s);
+        }
+    }
+    for (size_t i=0; i<n; i++) {
+        free(names[i]);
+    }
+    free(names);
+    return t;
+}
+```
+
+;; `nil, msg, name` of the errno `e` on a path
+func posix_fail (path, e) {
+    return nil, `:atmos posix_emsg($path:text, (int) $e:int)`,
+                `:bytes posix_ename((int) $e:int)`
+}
+
+[
+    fs = [
+        ;; posix.fs.mkdir(path, [perm]): creates a directory, one level.
+        ;; The permissions default to 0777, under the umask.
+        ;; Evaluates to `true`, or to `nil, msg, name`.
+        mkdir = func (path, perm) {
+            val p = perm || 511     ;; 0777
+            val e = `:number (mkdir($path:text, (mode_t) $p:int) == 0) ? 0 : errno`
+            if e == 0 {
+                return true
+            }
+            posix_fail(path, e)
+        },
+
+        ;; posix.fs.dir(path): the names in a directory, with no "." and
+        ;; "..", sorted, as a vector. Evaluates to it, or to
+        ;; `nil, msg, name`.
+        dir = func (path) {
+            var e = 0
+            val t = `:atmos ({ int err; AVal v = posix_fs_dir($path:text, &err); a_set(&$e, a_int(err)); v; })`
+            if e == 0 {
+                return t
+            }
+            posix_fail(path, e)
+        },
+
+        ;; posix.fs.exists(path): whether the path exists (`access` with
+        ;; F_OK), `true` or `false`
+        exists = func (path) {
+            `:boolean access($path:text, F_OK) == 0`
+        },
+    ],
+]

@@ -1,0 +1,20 @@
+false
+true
+true
+nil	../build/tmp/fs-01 : File exists	EEXIST
+nil	../build/tmp/fs-01/x/y : No such file or directory	ENOENT
+0
+true
+true
+true
+true
+["a", "b", "c.txt", "ttyUSB0", "ttyUSB1"]
+true
+false
+nil	../build/tmp/fs-01/none : No such file or directory	ENOENT
+nil	../build/tmp/fs-01/c.txt : Not a directory	ENOTDIR
+nil	EEXIST
+false	invalid text : expected bytes : got number
+false	invalid text : expected bytes : got nil
+false	invalid text : expected bytes : got table
+exit 0
