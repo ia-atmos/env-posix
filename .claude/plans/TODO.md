@@ -25,10 +25,15 @@ Each decision is the author's, recorded with his words.
   All synchronous. Compared with luaposix, LuaFileSystem, Python and
   Node at his request; sorting is our addition.
   The author: "sim, mkdir, dir ordenado e exists".
+- **#4 Errors of `fs` (2026-12-14).** By return, as `io.open` and
+  `os.remove`: `mkdir` gives `true`, or `nil, msg, name`; `dir` gives the
+  vector, or `nil, msg, name`; `name` is that of the errno (`"EEXIST"`,
+  `"ENOENT"`). `exists` never fails. An invalid argument (a path that is
+  not a string) is an error of the program.
+  The author: "Retorno".
 
 ## Open questions
 
-- How the `fs` functions report errors (`nil` plus a message, or a throw).
 - The scope after `fs` (`serial`, `clock`, processes).
 - The serial API: names, polled and events.
 - How the program names the module under `--env` (a global `posix`?).
@@ -37,4 +42,4 @@ Each decision is the author's, recorded with his words.
 
 ## Pending
 
-- Nothing is implemented yet.
+- Implement `posix.fs` (#3, #4): `posix.atm`, `tst/`, `doc/api.md`.
