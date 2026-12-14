@@ -18,10 +18,18 @@ Each decision is the author's, recorded with his words.
 - **#2 Order (2026-12-14).** The `fs` functions come first (asked the
   scope of the first version, `serial` + `fs` + `clock`, the author:
   "1o os de fs"). The rest of the scope is not decided.
+- **#3 The `fs` functions (2026-12-14).** `posix.fs.mkdir(path, [perm])`
+  (one level, `perm` defaults to `0777`, under the umask);
+  `posix.fs.dir(path)` (a vector of the names, with no `.` and `..`,
+  sorted); `posix.fs.exists(path)` (a boolean, `access(path, F_OK)`).
+  All synchronous. Compared with luaposix, LuaFileSystem, Python and
+  Node at his request; sorting is our addition.
+  The author: "sim, mkdir, dir ordenado e exists".
 
 ## Open questions
 
-- The scope of the first version (which areas and functions).
+- How the `fs` functions report errors (`nil` plus a message, or a throw).
+- The scope after `fs` (`serial`, `clock`, processes).
 - The serial API: names, polled and events.
 - How the program names the module under `--env` (a global `posix`?).
 - `env.cfg`: none needed for libc only (and it is not read by a plain
