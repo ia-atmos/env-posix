@@ -16,6 +16,10 @@ if !posix.fs.exists("out") {
 print(posix.fs.dir("out"))
 ```
 
+The path of an `import` is relative to the file that imports: a program
+points at a clone of env-posix beside its own (`../env-posix/posix.atm`
+from a file at the root of the program), as it does for an environment.
+
 The functions below need no environment (no `--env`).
 
 ## Errors
