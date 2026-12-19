@@ -34,7 +34,10 @@ Each decision is the author's, recorded with his words.
 
 ## Open questions
 
-- The scope after `fs` (`serial`, `clock`, processes).
+- The scope after `fs` (`serial`, `clock`, processes). Proposed to the
+  author (2026-12-14): drop `clock` (no approved client needs it),
+  `serial` next. Undecided; kept open in the review (`doc/doubts.md` D1).
+- The name of an error: a string or a tag (`doc/doubts.md` D2).
 - The serial API: names, polled and events.
 - How the program names the module under `--env` (a global `posix`?).
 - `env.cfg`: none needed for libc only (and it is not read by a plain
