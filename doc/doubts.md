@@ -19,11 +19,12 @@ reads this file at the end.
 ## D2. The name of an error is a string, not a tag
 
 - What: `posix.fs.mkdir` and `posix.fs.dir` give `nil, msg, name` with
-  `name` a string (`"EEXIST"`, decision #4). Since lang `qqbytes`
-  (MIGRATE 9.1), a string literal in `==` is a compile error, so a client
-  writes `is.deep(name, "EEXIST")`. IDIOMS `env-decodes` (SHOULD,
-  uncertain) asks that what a library encodes be decoded into tags, and
-  env-uv names its errors with tags (`:error.EEXIST`).
+  `name` a string (`"EEXIST"`, decision #4). A string literal in `==` is
+  a compile error (lang MIGRATE 9.2), so a client writes
+  `name ?? ("EEXIST")` or `is.deep(name, "EEXIST")` (since lang `sub`,
+  2026-12-19, `??` compares texts by content again). IDIOMS `env-decodes`
+  (SHOULD, uncertain) asks that what a library encodes be decoded into
+  tags, and env-uv names its errors with tags (`:error.EEXIST`).
 - Options: (a) keep the string; (b) a tag, `:EEXIST` (`name == :EEXIST`);
   (c) a tag under `:error`, as env-uv (`:error.EEXIST`).
 - Choice: (a), no change.
