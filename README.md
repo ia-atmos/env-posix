@@ -16,7 +16,7 @@ print(posix.fs.exists("out"))       ;; true
 - `doc/api.md`: the API.
 - `tst/`: the tests (`make test`, with the compiler in `../lang`, or
   `LANG=<dir>`), which run plain and with the address sanitizer.
-- Lang pin: main 35b026a0 (2026-12-21), the commit the tests pass on.
+- Lang pin: main 362e041a (2026-12-22), the commit the tests pass on.
 
 The module needs no environment. An `env.atm`, for the events of the
 serial line under `--env`, comes with that binding.
